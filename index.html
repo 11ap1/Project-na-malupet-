@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pindutin Mo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #000; /* Start black */
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.5s ease;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: #1976d2;
+      text-align: center;
+      margin-bottom: 20px;
+      animation: fadeIn 1s ease;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      background-color: #1976d2;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.3s ease;
+      display: none;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      background-color: #1565c0;
+    }
+
+    .fade-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      flex-direction: column;
+      animation: fadeIn 1s ease;
+    }
+
+    .countdown {
+      font-size: 5rem;
+      color: #1976d2;
+      animation: pop 1s ease-in-out infinite;
+    }
+
+    /* Loading screen */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 1000;
+      color: white;
+    }
+
+    .loading-text {
+      font-size: 1.5rem;
+      margin-top: 20px;
+      color: #fff;
+    }
+
+    .loading-bar {
+      width: 80%;
+      height: 25px;
+      background-color: #333;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loading-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(135deg, #1976d2, #42a5f5);
+      background-size: 200% 200%;
+      border-radius: 15px;
+      animation: wave 2s infinite linear;
+      transition: width 0.5s ease;
+    }
+
+    @keyframes wave {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    audio {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-bar">
+      <div class="loading-fill" id="loadingFill"></div>
+    </div>
+    <div class="loading-text" id="loadingText">Loading... 0%</div>
+  </div>
+
+  <!-- Main Content -->
+  <h1 id="message" style="display:none;">Pindutin mo</h1>
+  <button id="nextBtn">Click</button>
+
+  <div class="fade-screen" id="fadeScreen">
+    <div class="countdown" id="countdown"></div>
+  </div>
+
+  <audio id="audio" src="aa.mp3"></audio>
+
+  <script>
+    const message = document.getElementById('message');
+    const nextBtn = document.getElementById('nextBtn');
+    const audio = document.getElementById('audio');
+    const fadeScreen = document.getElementById('fadeScreen');
+    const countdown = document.getElementById('countdown');
+    const loadingScreen = document.getElementById('loadingScreen');
+    const loadingText = document.getElementById('loadingText');
+    const loadingFill = document.getElementById('loadingFill');
+
+    const loadingSteps = [10, 20, 30, 49, 79, 80, 85, 100];
+    let stepIndex = 0;
+
+    // Simulated Loading
+    const loadingInterval = setInterval(() => {
+      const percent = loadingSteps[stepIndex];
+      loadingFill.style.width = percent + "%";
+      loadingText.textContent = `Loading... ${percent}%`;
+      stepIndex++;
+      if (stepIndex >= loadingSteps.length) {
+        clearInterval(loadingInterval);
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+          document.body.style.backgroundColor = '#ffebee'; // Switch to light pink
+          message.style.display = 'block';
+          nextBtn.style.display = 'block';
+        }, 700);
+      }
+    }, 600);
+
+    let step = 1;
+
+    nextBtn.addEventListener('click', () => {
+      if (step === 1) {
+        message.textContent = 'Isa pa';
+        step++;
+      } else if (step === 2) {
+        message.textContent = 'Last na to';
+        step++;
+      } else if (step === 3) {
+        // Pure white screen + countdown
+        document.body.style.backgroundColor = '#fff';
+        message.style.display = 'none';
+        nextBtn.style.display = 'none';
+        fadeScreen.style.display = 'flex';
+        fadeScreen.style.background = '#fff';
+
+        let count = 3;
+        countdown.textContent = count;
+
+        const interval = setInterval(() => {
+          count--;
+          if (count > 0) {
+            countdown.textContent = count;
+          } else {
+            clearInterval(interval);
+            fadeScreen.style.display = 'none';
+            audio.play();
+          }
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>
